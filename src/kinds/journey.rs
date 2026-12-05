@@ -446,11 +446,11 @@ mod tests {
     use crate::spec::{EdgeSpec, Kind, NodeSpec};
 
     fn node(id: &str, label: &str, shape: Shape) -> NodeSpec {
-        NodeSpec { id: id.into(), label: label.into(), shape, focal: false }
+        NodeSpec { id: id.into(), label: label.into(), shape, focal: false, note: String::new() }
     }
 
     fn edge(source: &str, target: &str) -> EdgeSpec {
-        EdgeSpec { id: format!("{source}->{target}"), source: source.into(), target: target.into(), label: String::new(), style: Default::default(), focal: false }
+        EdgeSpec { id: format!("{source}->{target}"), source: source.into(), target: target.into(), label: String::new(), style: Default::default(), focal: false, note: String::new() }
     }
 
     fn journey(labels: &[&str]) -> View {

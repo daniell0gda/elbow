@@ -26,7 +26,7 @@ Set `kind` to one of these.
 | `kind` | Use it for | Layout |
 | --- | --- | --- |
 | `flow` | Steps, services and the connections between them | Layered, left to right, with technical node tags |
-| `sequence` | Messages between actors, in time order | Lifelines in node order, with activation bars |
+| `sequence` | Messages between actors, in time order | Lifelines in node order, with activation bars and frames |
 | `state` | States and the transitions between them | Layered |
 | `tree` | Hierarchies, such as an org chart | Layered, top down; sync edges drawn as data |
 | `er` | Entities and the relationships between them | Layered; fields from `Name (id, name, …)`, cardinality from `1:N` labels |
@@ -94,6 +94,12 @@ Without JavaScript, the page shows the plain diagram. The SVG output is the same
 - `style`: `sync`, `async`, `data`, `transition`, `dependency`.
 - A trailing `(…)` in a node label becomes its sublabel. In a swimlane, groups become lanes.
 - `focal` marks the 1–2 elements the reader should look at first; a node or an edge.
+- `note` on a node or edge draws a callout: an italic serif aside in the margin, with a dashed leader to the
+  element. The callout goes on the side where its leader meets the fewest other elements.
+- `frames` on a `sequence` draws combined fragments around a run of messages:
+  `{"kind": "alt", "label": "token valid", "first": "valid", "last": "token", "split": "expired", "split_label": "token expired"}`.
+  `kind` is `alt`, `opt`, `loop` or `par`. `first`, `last` and `split` are message ids; a message without an `id`
+  is `source->target`. `split` starts the second region of an `alt` or `par`.
 - `selected` (ids) and `pointed` (one id) mark nodes, edges or sections. Every node, edge and section is a
   `[data-id]` group, so a page can select and point at it.
 

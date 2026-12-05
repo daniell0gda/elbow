@@ -65,6 +65,19 @@ SVG yourself: change the view and render again.
 - `style`: `sync` (a call, solid), `async` (dashed: events and replies), `data` (reads, writes, mounts),
   `transition` (state changes), `dependency`.
 - `focal: true` on the 1–2 nodes or edges the reader must see first; they turn coral.
+- `note` on a node or edge draws a callout: an italic aside in the margin with a dashed leader. Use it for a fact
+  the diagram cannot show, such as a limit or a reason. Use 2 notes at most, and keep each one short.
+- `frames` (sequence only) draws `alt`, `opt`, `loop` or `par` frames around a run of messages. Give every
+  message an `id`, because a frame refers to messages by id:
+
+  ```json
+  "frames": [{"kind": "alt", "label": "token valid", "first": "valid", "last": "token",
+              "split": "expired", "split_label": "token expired"}]
+  ```
+
+  `first` and `last` are the first and the last message in the frame. `split` is the first message of the
+  second region of an `alt` or `par`; its guard is `split_label` (`else` by default in an `alt`). Without `id`,
+  a message is `source->target`. A frame with an unknown message is left out.
 - `selected` (ids) and `pointed` (one id) mark nodes, edges or sections for an interactive page; every node, edge
   and section is a `[data-id]` group.
 - Optional fields default to `service`, `sync` and `false`.
@@ -81,8 +94,9 @@ Pass them as JSON with `--params`, for example `--params '{"theme": "dark"}'`: `
   draw an overview and a detail view.
 - Use the real names from the code or the conversation. Keep labels short; put detail in the sublabel.
 - Use one focal element, two at most. Leave everything else plain.
-- elbow does not draw `alt`/`opt`/`loop` frames in a sequence, callouts or annotations, or charts (bar, line,
-  Sankey, Gantt). Say so, or draw them another way; do not fake them with extra nodes.
+- Use one frame in a sequence, two at most, and nest frames one level at most.
+- elbow does not draw charts (bar, line, Sankey, Gantt). Say so, or draw them another way; do not fake them with
+  extra nodes.
 
 ## One page, several diagrams
 

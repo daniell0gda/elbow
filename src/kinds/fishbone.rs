@@ -362,11 +362,11 @@ mod tests {
     use crate::spec::{EdgeSpec, Kind, NodeSpec, Shape};
 
     fn node(id: &str, label: &str) -> NodeSpec {
-        NodeSpec { id: id.into(), label: label.into(), shape: Shape::Service, focal: false }
+        NodeSpec { id: id.into(), label: label.into(), shape: Shape::Service, focal: false, note: String::new() }
     }
 
     fn edge(source: &str, target: &str) -> EdgeSpec {
-        EdgeSpec { id: format!("{source}->{target}"), source: source.into(), target: target.into(), label: String::new(), style: Default::default(), focal: false }
+        EdgeSpec { id: format!("{source}->{target}"), source: source.into(), target: target.into(), label: String::new(), style: Default::default(), focal: false, note: String::new() }
     }
 
     /// An effect with `bones` categories of `causes` sub-causes each, the sub-cause labels long.

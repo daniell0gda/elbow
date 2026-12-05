@@ -359,16 +359,16 @@ mod tests {
     use crate::spec::{Kind, NodeSpec};
 
     fn class(label: &str) -> Class {
-        let spec = NodeSpec { id: "c".into(), label: label.into(), shape: Default::default(), focal: false };
+        let spec = NodeSpec { id: "c".into(), label: label.into(), shape: Default::default(), focal: false, note: String::new() };
         Class::of(&crate::node::content(&spec, Kind::UmlClass, Default::default()))
     }
 
     fn edge(source: &str, target: &str, label: &str) -> EdgeSpec {
-        EdgeSpec { id: format!("{source}->{target}"), source: source.into(), target: target.into(), label: label.into(), style: Default::default(), focal: false }
+        EdgeSpec { id: format!("{source}->{target}"), source: source.into(), target: target.into(), label: label.into(), style: Default::default(), focal: false, note: String::new() }
     }
 
     fn node(id: &str, label: &str, focal: bool) -> NodeSpec {
-        NodeSpec { id: id.into(), label: label.into(), shape: Default::default(), focal }
+        NodeSpec { id: id.into(), label: label.into(), shape: Default::default(), focal, note: String::new() }
     }
 
     fn payments() -> View {

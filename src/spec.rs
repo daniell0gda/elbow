@@ -120,6 +120,8 @@ pub struct NodeSpec {
     pub shape: Shape,
     #[serde(default)]
     pub focal: bool,
+    #[serde(default)]
+    pub note: String,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -134,6 +136,8 @@ pub struct EdgeSpec {
     pub style: EdgeStyle,
     #[serde(default)]
     pub focal: bool,
+    #[serde(default)]
+    pub note: String,
 }
 
 impl EdgeSpec {
@@ -155,6 +159,45 @@ pub struct GroupSpec {
     pub members: Vec<String>,
 }
 
+/// The operator of a sequence frame.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum FrameKind {
+    #[default]
+    Opt,
+    Alt,
+    Loop,
+    Par,
+}
+
+impl FrameKind {
+    pub fn name(self) -> &'static str {
+        match self {
+            FrameKind::Opt => "OPT",
+            FrameKind::Alt => "ALT",
+            FrameKind::Loop => "LOOP",
+            FrameKind::Par => "PAR",
+        }
+    }
+}
+
+/// A combined fragment around the messages from `first` to `last` (edge ids) of a sequence. `split` is the
+/// first message of a second region (for `alt` and `par`), headed by `split_label`.
+#[derive(Clone, Debug, Deserialize)]
+pub struct FrameSpec {
+    #[serde(default)]
+    pub kind: FrameKind,
+    #[serde(default)]
+    pub label: String,
+    pub first: String,
+    #[serde(default)]
+    pub last: String,
+    #[serde(default)]
+    pub split: String,
+    #[serde(default)]
+    pub split_label: String,
+}
+
 /// One diagram: what the speaker described, with the shapes and edge styles already chosen.
 #[derive(Clone, Debug, Default, Deserialize)]
 pub struct View {
@@ -174,4 +217,6 @@ pub struct View {
     pub selected: Vec<String>,
     #[serde(default)]
     pub pointed: Option<String>,
+    #[serde(default)]
+    pub frames: Vec<FrameSpec>,
 }

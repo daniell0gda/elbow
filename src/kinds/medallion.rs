@@ -300,6 +300,7 @@ mod tests {
             label: "replay".into(),
             style: EdgeStyle::Sync,
             focal: false,
+            note: String::new(),
         });
         let scene = build(&view, &Params::default());
         assert!(edge(&scene, "anon->raw").is_elbow());

@@ -325,7 +325,7 @@ mod tests {
     }
 
     fn spec(label: &str, shape: Shape, focal: bool) -> NodeSpec {
-        NodeSpec { id: "n".into(), label: label.into(), shape, focal }
+        NodeSpec { id: "n".into(), label: label.into(), shape, focal, note: String::new() }
     }
 
     fn texts(figures: &[Figure]) -> Vec<&Text> {

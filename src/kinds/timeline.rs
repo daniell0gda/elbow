@@ -367,7 +367,7 @@ mod tests {
     use crate::spec::{EdgeSpec, Kind, NodeSpec};
 
     fn node(id: &str, label: &str) -> NodeSpec {
-        NodeSpec { id: id.into(), label: label.into(), shape: Default::default(), focal: false }
+        NodeSpec { id: id.into(), label: label.into(), shape: Default::default(), focal: false, note: String::new() }
     }
 
     fn timeline(labels: &[&str]) -> View {
@@ -496,7 +496,7 @@ mod tests {
     #[test]
     fn a_timeline_draws_no_connectors() {
         let mut view = timeline(&["A (2019)", "B (2020)"]);
-        view.edges = vec![EdgeSpec { id: "a->b".into(), source: "e0".into(), target: "e1".into(), label: String::new(), style: Default::default(), focal: false }];
+        view.edges = vec![EdgeSpec { id: "a->b".into(), source: "e0".into(), target: "e1".into(), label: String::new(), style: Default::default(), focal: false, note: String::new() }];
         assert!(build(&view, &Params::default()).edges.is_empty());
     }
 }
