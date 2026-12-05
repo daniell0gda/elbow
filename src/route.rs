@@ -31,8 +31,6 @@ pub struct Routed {
     pub rects: Vec<Rect>,
     pub paths: Vec<Vec<Point>>,
     pub preferred: Vec<Option<Segment>>,
-    pub width: f64,
-    pub height: f64,
 }
 
 struct Channel {
@@ -108,8 +106,7 @@ pub fn route(
         preferred.push(label_run.map(|segment| Segment::new(to_real(segment.a, direction), to_real(segment.b, direction))));
     }
     let rects: Vec<Rect> = (0..node_count).map(|vertex| geometry.rect(vertex, direction)).collect();
-    let (width, height) = extent(&rects, &paths);
-    Routed { rects, paths, preferred, width, height }
+    Routed { rects, paths, preferred }
 }
 
 
@@ -126,20 +123,6 @@ fn to_real(point: Point, direction: Direction) -> Point {
         Direction::Right => point,
         Direction::Down => Point::new(point.y, point.x),
     }
-}
-
-fn extent(rects: &[Rect], paths: &[Vec<Point>]) -> (f64, f64) {
-    let mut width: f64 = 0.0;
-    let mut height: f64 = 0.0;
-    for rect in rects {
-        width = width.max(rect.right());
-        height = height.max(rect.bottom());
-    }
-    for point in paths.iter().flatten() {
-        width = width.max(point.x);
-        height = height.max(point.y);
-    }
-    (width, height)
 }
 
 struct Geometry<'a> {
