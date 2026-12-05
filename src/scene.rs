@@ -573,9 +573,8 @@ pub fn known_edges(view: &View, ids: &[String]) -> Vec<EdgeInput> {
         .filter_map(|edge| {
             let upper = edge.label.trim().to_uppercase();
             let (text, ends) = if matches!(view.kind, Kind::Er | Kind::UmlClass) { cardinality::split(&upper) } else { (upper, None) };
-            let id = if edge.id.is_empty() { format!("{}->{}", edge.source, edge.target) } else { edge.id.clone() };
             Some(EdgeInput {
-                id,
+                id: edge.drawn_id(),
                 source: index_of(&edge.source)?,
                 target: index_of(&edge.target)?,
                 style: drawn_style(view.kind, edge.style),

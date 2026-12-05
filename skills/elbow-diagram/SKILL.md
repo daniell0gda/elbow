@@ -29,7 +29,8 @@ SVG yourself: change the view and render again.
    elbow view.json --best --report --out diagram.svg
    ```
 
-   `--out diagram.html` writes a standalone page instead; without `--out` the SVG goes to stdout, and `-` reads
+   `--out diagram.html` writes a standalone page instead. On the page, the reader can zoom, pan, and click an
+   element to focus it with its neighbours. Without `--out` the SVG goes to stdout, and `-` reads
    the view from stdin. `--best` tries a grid of layouts and keeps the best one. `--report` prints JSON to
    stderr: `violations` (`rule`, `detail`), `measures` (`crossings`, `bends`, `ambiguous_labels`, `area`),
    `width`, `height`.

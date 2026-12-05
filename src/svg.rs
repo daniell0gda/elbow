@@ -29,19 +29,20 @@ const LEGEND_HEIGHT: f64 = 56.0;
 const SANS: &str = "'Geist', system-ui, sans-serif";
 const MONO: &str = "'Geist Mono', ui-monospace, monospace";
 
-struct Palette {
-    paper: &'static str,
-    box_fill: &'static str,
-    ink: &'static str,
-    muted: &'static str,
-    soft: &'static str,
-    accent: &'static str,
-    accent_tint: &'static str,
-    link: &'static str,
-    point: &'static str,
-    wash: &'static str,
-    muted_wash: &'static str,
-    accent_wash: &'static str,
+/// The colours of a theme. `wash`, `muted_wash` and `accent_wash` are RGB triples for colours with opacity.
+pub struct Palette {
+    pub paper: &'static str,
+    pub box_fill: &'static str,
+    pub ink: &'static str,
+    pub muted: &'static str,
+    pub soft: &'static str,
+    pub accent: &'static str,
+    pub accent_tint: &'static str,
+    pub link: &'static str,
+    pub point: &'static str,
+    pub wash: &'static str,
+    pub muted_wash: &'static str,
+    pub accent_wash: &'static str,
 }
 
 const LIGHT: Palette = Palette {
@@ -73,6 +74,13 @@ const DARK: Palette = Palette {
     muted_wash: "191,192,192",
     accent_wash: "240,138,89",
 };
+
+pub fn palette(theme: Theme) -> &'static Palette {
+    match theme {
+        Theme::Light => &LIGHT,
+        Theme::Dark => &DARK,
+    }
+}
 
 /// The elements the viewer selected and the one pointed at, as the view gave them.
 struct Marking<'a> {
@@ -106,10 +114,7 @@ struct LineLook {
 
 /// The diagram as one standalone `<svg>` element.
 pub fn draw(scene: &Scene, view: &View, theme: Theme, legend: bool) -> String {
-    let palette = match theme {
-        Theme::Light => &LIGHT,
-        Theme::Dark => &DARK,
-    };
+    let palette = palette(theme);
     let legend_items = if legend { legend_items(scene, palette) } else { Vec::new() };
     let legend_width = legend_items.iter().map(|item| item.width()).sum::<f64>() + 2.0 * MARGIN + 80.0;
     let width = scene.width.max(if legend_items.is_empty() { 0.0 } else { legend_width });
