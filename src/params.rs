@@ -2,6 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::size::Size;
 use crate::spec::Kind;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize)]
@@ -31,6 +32,7 @@ pub struct Params {
     pub ordering_sweeps: usize,
     pub theme: Theme,
     pub legend: bool,
+    pub size: Size,
 }
 
 impl Default for Params {
@@ -44,6 +46,7 @@ impl Default for Params {
             ordering_sweeps: 12,
             theme: Theme::Light,
             legend: true,
+            size: Size::Fit,
         }
     }
 }

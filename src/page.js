@@ -57,8 +57,16 @@
     showBox();
   }
 
+  function boundsInDiagram(element) {
+    const box = element.getBBox();
+    const matrix = svg.getScreenCTM().inverse().multiply(element.getScreenCTM());
+    const corner = new DOMPoint(box.x, box.y).matrixTransform(matrix);
+    const far = new DOMPoint(box.x + box.width, box.y + box.height).matrixTransform(matrix);
+    return { x: corner.x, y: corner.y, width: far.x - corner.x, height: far.y - corner.y };
+  }
+
   function bringIntoView(element) {
-    const bounds = element.getBBox();
+    const bounds = boundsInDiagram(element);
     const outside = bounds.x < box.x || bounds.y < box.y
       || bounds.x + bounds.width > box.x + box.width || bounds.y + bounds.height > box.y + box.height;
     if (outside) {

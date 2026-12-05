@@ -60,10 +60,35 @@ cargo build --release
 target\release\elbow.exe view.json --best --out diagram.html --report
 target\release\elbow.exe view.json --variants            # every candidate with its score
 target\release\elbow.exe view.json --params '{"direction": "down", "theme": "dark"}' --out diagram.svg
+target\release\elbow.exe view.json --size slide-16x9 --out slide.svg
 ```
 
 `--best` renders a grid of parameter sets and keeps the best score. `--report` prints the rule violations and the
 measures (crossings, bends, unclear labels, area) to stderr.
+
+### Output size
+
+`--size` puts the diagram on a fixed canvas from the diagram-design output spec. The diagram is centred on the
+canvas.
+
+| `--size` | Canvas | Type size | Use |
+| --- | --- | --- | --- |
+| `fit` (default) | the diagram | standard | Vector hand-off, no fixed frame |
+| `doc-inline` | 960 × 600 | standard | A diagram in a post or a README |
+| `doc-wide` | 1280 × 720 | standard | Full-width docs and wiki pages |
+| `slide-16x9` | 1280 × 720 | presentation | A deck slide |
+| `slide-4x3` | 1024 × 768 | presentation | An older deck template |
+| `social-og` | 1200 × 632 | presentation | A link preview card; the outer 64 px stay clear |
+| `social-square` | 1080 × 1080 | presentation | A feed post |
+| `print-a4-landscape` | 1120 × 792 | standard | A printed A4 page |
+
+The presentation size draws the diagram 4/3 larger: 16 px node names instead of 12 px. When the diagram is too
+large for the canvas, elbow draws it smaller and prints a warning; `--report` shows the `scale`. Drop detail or
+split the view until the warning goes away.
+
+elbow does not write PNG, because a PNG renderer is a large dependency. To get a PNG, open the SVG or the HTML
+page in a browser and take a screenshot, or convert the SVG with a tool such as `rsvg-convert -z 2`. The fonts
+must be installed for the tool to draw them.
 
 ### Interactive page
 
@@ -106,7 +131,7 @@ Without JavaScript, the page shows the plain diagram. The SVG output is the same
 ## Parameters
 
 `direction` (`right`, `down`), `node_gap`, `min_channel`, `track_gap`, `uniform_rank_size`, `ordering_sweeps`,
-`theme` (`light`, `dark`), `legend`.
+`theme` (`light`, `dark`), `legend`, `size` (the same values as `--size`).
 
 ## Benchmark
 

@@ -2,10 +2,13 @@ use std::io::Read;
 use std::path::PathBuf;
 use std::process::ExitCode;
 
-use elbow::{page, render, render_best, variants, Params, View};
+use elbow::{page, render, render_best, variants, Params, Size, View};
 
-const USAGE: &str =
-    "usage: elbow <view.json|-> [--out <file.html|file.svg>] [--params <json>] [--best] [--variants] [--report]";
+const USAGE: &str = "usage: elbow <view.json|-> [--out <file.html|file.svg>] [--params <json>] [--size <preset>] [--best] \
+     [--variants] [--report]
+  --size: fit (default), doc-inline, doc-wide, slide-16x9, slide-4x3, social-og, social-square, print-a4-landscape";
+
+const SCALE_TOLERANCE: f64 = 0.005;
 
 struct Options {
     input: String,
@@ -36,6 +39,7 @@ fn run() -> Result<(), String> {
         return Ok(());
     }
     let rendered = if options.best { render_best(&view, &options.params) } else { render(&view, &options.params) };
+    warn_if_shrunk(options.params.size, rendered.report.scale);
     if options.report {
         let report = serde_json::to_string(&rendered.report).map_err(|error| error.to_string())?;
         eprintln!("{report}");
@@ -56,6 +60,7 @@ fn parse_args(args: Vec<String>) -> Result<Options, String> {
     let mut input = None;
     let mut out = None;
     let mut params = Params::default();
+    let mut size = None;
     let mut report = false;
     let mut best = false;
     let mut list_variants = false;
@@ -67,6 +72,7 @@ fn parse_args(args: Vec<String>) -> Result<Options, String> {
                 let json = args.next().ok_or(USAGE)?;
                 params = serde_json::from_str(&json).map_err(|error| format!("invalid params JSON: {error}"))?;
             }
+            "--size" => size = Some(size_named(args.next())?),
             "--report" => report = true,
             "--best" => best = true,
             "--variants" => list_variants = true,
@@ -74,7 +80,21 @@ fn parse_args(args: Vec<String>) -> Result<Options, String> {
             _ => return Err(USAGE.to_string()),
         }
     }
+    params.size = size.unwrap_or(params.size);
     Ok(Options { input: input.ok_or(USAGE)?, out, params, report, best, list_variants })
+}
+
+fn size_named(name: Option<String>) -> Result<Size, String> {
+    let name = name.ok_or(USAGE)?;
+    Size::named(&name).ok_or_else(|| format!("unknown size preset: {name}\n{USAGE}"))
+}
+
+fn warn_if_shrunk(size: Size, scale: f64) {
+    let target = size.type_scale();
+    if scale < target - SCALE_TOLERANCE {
+        let percent = (scale / target * 100.0).round();
+        eprintln!("warning: the diagram is drawn at {percent}% of the type size for this preset; drop detail or split the view");
+    }
 }
 
 fn read_input(input: &str) -> Result<String, String> {

@@ -33,11 +33,21 @@ SVG yourself: change the view and render again.
    element to focus it with its neighbours. Without `--out` the SVG goes to stdout, and `-` reads
    the view from stdin. `--best` tries a grid of layouts and keeps the best one. `--report` prints JSON to
    stderr: `violations` (`rule`, `detail`), `measures` (`crossings`, `bends`, `ambiguous_labels`, `area`),
-   `width`, `height`.
+   `width`, `height`, `scale`.
 4. Fix the view until the report has no violations and at most 2 crossings: drop or merge nodes, remove edges the
    point does not need, or split it into an overview and a detail view. Above about 1400 px wide, cut the
    longest chain or split the view.
 5. Deliver the `.svg` or `.html`. For several diagrams on one page, see **One page, several diagrams**.
+
+## Size
+
+Set `--size` from where the diagram goes: `doc-inline` (a post or a README), `doc-wide` (a wiki page),
+`slide-16x9` or `slide-4x3` (a deck), `social-og` or `social-square` (a social post), `print-a4-landscape`
+(paper). The default, `fit`, makes the canvas the size of the diagram. Slides and social cards use larger type.
+When elbow warns that the diagram is drawn below the type size of the preset, drop detail or split the view.
+
+elbow writes SVG and HTML only, not PNG. If the user needs a PNG, convert the SVG with a tool they have, such
+as a browser screenshot or `rsvg-convert -z 2 diagram.svg -o diagram.png`.
 
 ## View
 
@@ -85,8 +95,8 @@ SVG yourself: change the view and render again.
 ## Parameters
 
 Pass them as JSON with `--params`, for example `--params '{"theme": "dark"}'`: `direction` (`right`, `down`),
-`theme` (`light`, `dark`), `legend` (true or false), `node_gap`, `min_channel`, `track_gap`,
-`uniform_rank_size`, `ordering_sweeps`. With `--best`, elbow may choose another direction.
+`theme` (`light`, `dark`), `legend` (true or false), `size` (as `--size`), `node_gap`, `min_channel`,
+`track_gap`, `uniform_rank_size`, `ordering_sweeps`. With `--best`, elbow may choose another direction.
 
 ## Rules
 
