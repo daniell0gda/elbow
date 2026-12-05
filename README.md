@@ -65,6 +65,17 @@ target\release\elbow.exe view.json --params '{"direction": "down", "theme": "dar
 `--best` renders a grid of parameter sets and keeps the best score. `--report` prints the rule violations and the
 measures (crossings, bends, unclear labels, area) to stderr.
 
+### Interactive page
+
+`--out` with an `.html` file writes a standalone page. Its script and styles are inline.
+
+- Scroll to zoom, and drag to pan. The `+`, `−` and `Fit` buttons do the same.
+- Point at a node to show its name and sublabel and to highlight its edges.
+- Click a node, edge or section to focus it with its neighbours. Click the background or press `Esc` to clear.
+- Press `Tab` to move between elements, and `Enter` to focus one. `+`, `-` and `0` zoom.
+
+Without JavaScript, the page shows the plain diagram. The SVG output is the same with or without the page.
+
 ## Input
 
 ```json

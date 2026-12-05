@@ -136,6 +136,17 @@ pub struct EdgeSpec {
     pub focal: bool,
 }
 
+impl EdgeSpec {
+    /// The id the edge is drawn with: its own, or `source->target` when it has none.
+    pub fn drawn_id(&self) -> String {
+        if self.id.is_empty() {
+            format!("{}->{}", self.source, self.target)
+        } else {
+            self.id.clone()
+        }
+    }
+}
+
 #[derive(Clone, Debug, Deserialize)]
 pub struct GroupSpec {
     pub id: String,
