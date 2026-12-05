@@ -6,7 +6,7 @@ without groups ignores them. A trailing `(…)` in a label is the sublabel unles
 | `kind` | Use it for | Groups are | Label and edge conventions |
 | --- | --- | --- | --- |
 | `flow` | Components and their connections, data flow | zones around members | `Name (tech)` |
-| `sequence` | Messages between actors over time | — | node order = lifeline order; edge order = message order; replies as `async` edges back to the caller |
+| `sequence` | Messages between actors over time | — | node order = lifeline order; edge order = message order; replies as `async` edges back to the caller; `frames` for `alt`, `opt`, `loop`, `par` |
 | `state` | A lifecycle | zones | shape `state`; `transition` edges labelled with the trigger |
 | `tree` | Hierarchies | — | parent → child edges |
 | `er` | Entities and relationships | — | `Order (id uuid PK, total numeric)`; edge label `1:N` or `one-to-many` |

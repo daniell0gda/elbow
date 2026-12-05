@@ -197,7 +197,7 @@ mod tests {
     use crate::spec::{Kind, NodeSpec, Shape};
 
     fn tier(label: &str) -> Card {
-        let spec = NodeSpec { id: "tier".into(), label: label.into(), shape: Shape::Service, focal: false };
+        let spec = NodeSpec { id: "tier".into(), label: label.into(), shape: Shape::Service, focal: false, note: String::new() };
         Card::of(&content(&spec, Kind::Medallion, Links::default()), Style::Default)
     }
 

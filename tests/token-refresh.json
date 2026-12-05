@@ -1,0 +1,26 @@
+{
+ "number": 1,
+ "title": "Orders call with a token refresh",
+ "kind": "sequence",
+ "nodes": [
+  {"id": "client", "label": "Client (web app)", "shape": "client"},
+  {"id": "api", "label": "Orders API", "shape": "service", "focal": true},
+  {"id": "auth", "label": "Auth (OAuth server)", "shape": "service", "note": "tokens live 15 minutes"},
+  {"id": "db", "label": "Orders DB (Postgres)", "shape": "database"}
+ ],
+ "edges": [
+  {"id": "get", "source": "client", "target": "api", "label": "GET /orders"},
+  {"id": "check", "source": "api", "target": "auth", "label": "check token"},
+  {"id": "valid", "source": "auth", "target": "api", "label": "valid", "style": "async"},
+  {"id": "select", "source": "api", "target": "db", "label": "select orders"},
+  {"id": "rows", "source": "db", "target": "api", "label": "rows", "style": "async"},
+  {"id": "expired", "source": "auth", "target": "api", "label": "expired", "style": "async"},
+  {"id": "denied", "source": "api", "target": "client", "label": "401", "style": "async"},
+  {"id": "refresh", "source": "client", "target": "auth", "label": "refresh token", "note": "the client retries once"},
+  {"id": "token", "source": "auth", "target": "client", "label": "new token", "style": "async"},
+  {"id": "orders", "source": "api", "target": "client", "label": "200 orders", "style": "async"}
+ ],
+ "frames": [
+  {"kind": "alt", "label": "token valid", "first": "valid", "last": "token", "split": "expired", "split_label": "token expired"}
+ ]
+}

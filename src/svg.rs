@@ -28,6 +28,7 @@ const LEGEND_ROW: f64 = 24.0;
 const LEGEND_HEIGHT: f64 = 56.0;
 const SANS: &str = "'Geist', system-ui, sans-serif";
 const MONO: &str = "'Geist Mono', ui-monospace, monospace";
+const SERIF: &str = "'Instrument Serif', Georgia, serif";
 
 /// The colours of a theme. `wash`, `muted_wash` and `accent_wash` are RGB triples for colours with opacity.
 pub struct Palette {
@@ -362,6 +363,19 @@ fn draw_figure(out: &mut String, figure: &Figure, class: Option<&str>, palette: 
             let markers = marker_attributes(Marker::None, *end, arrow_for(paint.stroke));
             let _ = write!(out, r#"<polyline{class} points="{}" style="{}"{markers}/>"#, point_list(points), paint_style(paint, palette));
         }
+        Figure::Curve { from, control, to, paint } => {
+            let _ = write!(
+                out,
+                r#"<path{class} d="M{},{} Q{},{} {},{}" style="{}"/>"#,
+                from.x,
+                from.y,
+                control.x,
+                control.y,
+                to.x,
+                to.y,
+                paint_style(paint, palette)
+            );
+        }
         Figure::Text(text) => draw_text(out, text, palette),
     }
 }
@@ -370,6 +384,7 @@ fn draw_text(out: &mut String, text: &Text, palette: &Palette) {
     let family = match text.font {
         Font::Sans => SANS,
         Font::Mono => MONO,
+        Font::Serif => SERIF,
     };
     let anchor = match text.anchor {
         Anchor::Start => "start",

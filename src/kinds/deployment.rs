@@ -375,7 +375,7 @@ mod tests {
     fn a_node_grows_one_chip_row_per_artifact_and_is_wide_enough_for_its_chips() {
         let content = |label: &str| {
             let (_, contents) = unique_nodes(&View {
-                nodes: vec![NodeSpec { id: "n".into(), label: label.into(), shape: Shape::Service, focal: false }],
+                nodes: vec![NodeSpec { id: "n".into(), label: label.into(), shape: Shape::Service, focal: false, note: String::new() }],
                 ..View::default()
             });
             Host::parse(label, Shape::Service).sized(contents.into_iter().next().expect("one node"))

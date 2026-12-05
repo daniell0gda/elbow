@@ -4,7 +4,8 @@
 //! opens its bar and the caller's, a self-message opens the sender's, a message back to the caller closes it, and the caller's bar closes with
 //! it when the caller only started the exchange. A bar still open at the end closes at its last message.
 
-use crate::figure::{Figure, Paint, Tone};
+use crate::figure::{bounds_of, Figure, Paint, Tone};
+use crate::fragment;
 use crate::geom::{snap_up, Point, Rect, Segment};
 use crate::label::{LABEL_GAP, MASK_HEIGHT};
 use crate::scene::{known_edges, mask_width, unique_nodes, EdgeInput, LabelBox, Scene, SceneEdge, SceneNode, MARGIN};
@@ -37,7 +38,9 @@ pub fn build(view: &View) -> Scene {
         x += width;
     }
     let first_row = MARGIN + height + FIRST_ROW;
-    let row_y = |row: usize| first_row + row as f64 * ROW;
+    let fragments = fragment::resolve(&view.frames, &messages);
+    let rows = fragment::row_positions(&fragments, messages.len(), first_row, ROW);
+    let row_y = |row: usize| rows[row];
     let bars = activations(&messages);
     let inset = |node: usize, row: usize| if bars.iter().any(|bar| bar.covers(node, row)) { BAR_HALF } else { 0.0 };
     let edges: Vec<SceneEdge> = messages
@@ -45,8 +48,11 @@ pub fn build(view: &View) -> Scene {
         .enumerate()
         .map(|(row, message)| draw_message(message, row_y(row), &centres, (inset(message.source, row), inset(message.target, row))))
         .collect();
-    let decor = bars.iter().flat_map(|bar| bar.figures(&messages, &centres, row_y)).collect();
-    let bottom = row_y(messages.len().saturating_sub(1)) + LOOP_DROP + TAIL;
+    let frames = fragment::draw(&fragments, &rows, &edges);
+    let framed = bounds_of(&frames.under);
+    let last_row = rows.last().copied().unwrap_or(first_row);
+    let bottom = framed.map_or(0.0, |frame| frame.bottom()).max(last_row + LOOP_DROP) + TAIL;
+    let decor = frames.under.into_iter().chain(bars.iter().flat_map(|bar| bar.figures(&messages, &centres, row_y))).collect();
     let lifelines = centres.iter().map(|&centre| Segment::new(Point::new(centre, MARGIN + height), Point::new(centre, bottom))).collect();
     let nodes: Vec<SceneNode> = ids
         .into_iter()
@@ -57,8 +63,9 @@ pub fn build(view: &View) -> Scene {
             SceneNode::new(id, rect, content)
         })
         .collect();
-    let right = x.max(edges.iter().filter_map(|edge| edge.label.as_ref()).map(|label| label.rect.right()).fold(0.0, f64::max));
-    Scene { nodes, edges, lifelines, decor, width: snap_up(right + MARGIN), height: snap_up(bottom + MARGIN), ..Scene::empty(view.kind) }
+    let labels_right = edges.iter().filter_map(|edge| edge.label.as_ref()).map(|label| label.rect.right()).fold(0.0, f64::max);
+    let right = x.max(labels_right).max(framed.map_or(0.0, |frame| frame.right()));
+    Scene { nodes, edges, lifelines, decor, overlay: frames.over, width: snap_up(right + MARGIN), height: snap_up(bottom + MARGIN), ..Scene::empty(view.kind) }
 }
 
 struct Activation {

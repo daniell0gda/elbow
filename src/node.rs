@@ -204,7 +204,7 @@ mod tests {
     use super::*;
 
     fn spec(label: &str, shape: Shape) -> NodeSpec {
-        NodeSpec { id: "n".into(), label: label.into(), shape, focal: false }
+        NodeSpec { id: "n".into(), label: label.into(), shape, focal: false, note: String::new() }
     }
 
     #[test]

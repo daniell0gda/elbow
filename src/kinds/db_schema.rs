@@ -504,16 +504,16 @@ mod tests {
     use crate::spec::{EdgeSpec, GroupSpec, Kind, NodeSpec};
 
     fn table(label: &str) -> Table {
-        let spec = NodeSpec { id: "t".into(), label: label.into(), shape: Default::default(), focal: false };
+        let spec = NodeSpec { id: "t".into(), label: label.into(), shape: Default::default(), focal: false, note: String::new() };
         Table::of(&crate::node::content(&spec, Kind::DbSchema, Default::default()))
     }
 
     fn node(id: &str, label: &str) -> NodeSpec {
-        NodeSpec { id: id.into(), label: label.into(), shape: Default::default(), focal: true }
+        NodeSpec { id: id.into(), label: label.into(), shape: Default::default(), focal: true, note: String::new() }
     }
 
     fn edge(source: &str, target: &str, label: &str) -> EdgeSpec {
-        EdgeSpec { id: format!("{source}->{target}"), source: source.into(), target: target.into(), label: label.into(), style: Default::default(), focal: true }
+        EdgeSpec { id: format!("{source}->{target}"), source: source.into(), target: target.into(), label: label.into(), style: Default::default(), focal: true, note: String::new() }
     }
 
     fn shop() -> View {

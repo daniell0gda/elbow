@@ -69,6 +69,7 @@ pub enum Marker {
 pub enum Font {
     Sans,
     Mono,
+    Serif,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -125,7 +126,7 @@ impl Text {
 
     pub fn width(&self) -> f64 {
         match self.font {
-            Font::Sans => sans_width(&self.text, self.size),
+            Font::Sans | Font::Serif => sans_width(&self.text, self.size),
             Font::Mono => mono_width(&self.text, self.size, self.tracking),
         }
     }
@@ -149,6 +150,7 @@ pub enum Figure {
     Circle { centre: Point, radius: f64, paint: Paint },
     Polygon { points: Vec<Point>, paint: Paint },
     Line { points: Vec<Point>, paint: Paint, end: Marker },
+    Curve { from: Point, control: Point, to: Point, paint: Paint },
     Text(Text),
 }
 
@@ -176,6 +178,7 @@ impl Figure {
             Figure::Rect { rect, .. } => *rect,
             Figure::Circle { centre, radius, .. } => Rect::new(centre.x - radius, centre.y - radius, 2.0 * radius, 2.0 * radius),
             Figure::Polygon { points, .. } | Figure::Line { points, .. } => bounding_points(points),
+            Figure::Curve { from, control, to, .. } => bounding_points(&[*from, *control, *to]),
             Figure::Text(text) => text.bounds(),
         }
     }
@@ -186,6 +189,7 @@ impl Figure {
             Figure::Rect { rect, .. } => *rect = Rect::new(rect.x + dx, rect.y + dy, rect.w, rect.h),
             Figure::Circle { centre, .. } => move_point(centre),
             Figure::Polygon { points, .. } | Figure::Line { points, .. } => points.iter_mut().for_each(move_point),
+            Figure::Curve { from, control, to, .. } => [from, control, to].into_iter().for_each(move_point),
             Figure::Text(text) => move_point(&mut text.at),
         }
     }

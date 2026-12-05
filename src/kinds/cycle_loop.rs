@@ -622,11 +622,11 @@ mod tests {
     use crate::spec::{EdgeSpec, Kind, NodeSpec};
 
     fn node(id: &str, shape: Shape) -> NodeSpec {
-        NodeSpec { id: id.into(), label: format!("{id} (step)"), shape, focal: false }
+        NodeSpec { id: id.into(), label: format!("{id} (step)"), shape, focal: false, note: String::new() }
     }
 
     fn edge(source: &str, target: &str, label: &str) -> EdgeSpec {
-        EdgeSpec { id: format!("{source}->{target}"), source: source.into(), target: target.into(), label: label.into(), style: Default::default(), focal: false }
+        EdgeSpec { id: format!("{source}->{target}"), source: source.into(), target: target.into(), label: label.into(), style: Default::default(), focal: false, note: String::new() }
     }
 
     fn ring_view(stations: usize, with_hub: bool) -> View {

@@ -1,10 +1,12 @@
 //! Draws diagrams as editorial SVG from a small JSON view: layered layout, orthogonal connectors with rounded
 //! elbows, masked labels and a legend, with the diagram-design connector rules checked in code.
 
+mod callout;
 mod cardinality;
 mod check;
 mod cycle;
 mod figure;
+mod fragment;
 mod geom;
 mod kinds;
 mod label;
@@ -69,7 +71,7 @@ pub fn render(view: &View, params: &Params) -> Rendered {
 mod tests {
     use super::*;
 
-    const REFERENCES: [(&str, &str); 35] = [
+    const REFERENCES: [(&str, &str); 36] = [
         ("backend", include_str!("../tests/backend.json")),
         ("hiring", include_str!("../tests/hiring.json")),
         ("issue", include_str!("../tests/issue.json")),
@@ -105,6 +107,7 @@ mod tests {
         ("compose-workers", include_str!("../tests/compose-workers.json")),
         ("npm-cache", include_str!("../tests/npm-cache.json")),
         ("skill-updates", include_str!("../tests/skill-updates.json")),
+        ("token-refresh", include_str!("../tests/token-refresh.json")),
     ];
 
     /// False for the kinds whose diagram-design type has no connectors: their view edges are not drawn.

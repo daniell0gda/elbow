@@ -2,6 +2,7 @@
 
 use std::collections::HashMap;
 
+use crate::callout;
 use crate::cardinality::{self, Ends};
 use crate::cycle::{self, Cycle};
 use crate::figure::{Figure, LegendKey, Marker, Paint, Section};
@@ -210,7 +211,7 @@ pub struct EdgeInput {
 
 /// Lays out, routes and labels `view` with the layout its kind calls for.
 pub fn build(view: &View, params: &Params) -> Scene {
-    match view.kind {
+    let scene = match view.kind {
         Kind::Sequence => sequence::build(view),
         Kind::Timeline => kinds::timeline::build(view, params),
         Kind::Loop => kinds::cycle_loop::build(view, params),
@@ -229,8 +230,8 @@ pub fn build(view: &View, params: &Params) -> Scene {
         Kind::OrgChart => kinds::org_chart::build(view, params),
         Kind::DbSchema => kinds::db_schema::build(view, params),
         _ => layered(view, params),
-    }
-    .fitted_to_canvas()
+    };
+    callout::add(scene, view).fitted_to_canvas()
 }
 
 impl Scene {
@@ -270,6 +271,17 @@ impl Scene {
         self.width += dx;
         self.height += dy;
         self
+    }
+
+    /// The box around everything drawn, without the margin.
+    pub fn extent(&self) -> Rect {
+        let (low_x, low_y) = self.lowest_corner();
+        let (high_x, high_y) = self.points().fold((f64::NEG_INFINITY, f64::NEG_INFINITY), |(x, y), point| (x.max(point.x), y.max(point.y)));
+        if low_x.is_finite() {
+            Rect::new(low_x, low_y, high_x - low_x, high_y - low_y)
+        } else {
+            Rect::new(MARGIN, MARGIN, 0.0, 0.0)
+        }
     }
 
     /// Sets the canvas size to everything drawn plus the margin.
