@@ -53,7 +53,6 @@ pub struct Vertex {
 /// One rank-to-rank step of an edge, with its attach slot (`k` of `n`) at both ends.
 #[derive(Clone, Copy, Debug)]
 pub struct Hop {
-    pub chain: usize,
     pub from: usize,
     pub to: usize,
     pub from_slot: (usize, usize),
@@ -265,7 +264,7 @@ fn with_dummies(boxes: &[NodeBox], edges: &[(usize, usize)], reversed: &[bool], 
         let chain_hops = path
             .windows(2)
             .map(|pair| {
-                hops.push(Hop { chain: index, from: pair[0], to: pair[1], from_slot: (0, 1), to_slot: (0, 1) });
+                hops.push(Hop { from: pair[0], to: pair[1], from_slot: (0, 1), to_slot: (0, 1) });
                 hops.len() - 1
             })
             .collect();
