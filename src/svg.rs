@@ -9,7 +9,7 @@ use crate::label::{LABEL_SIZE, LABEL_TRACKING};
 use crate::node::{
     tag_width, Treatment, FIELD_INSET, FIELD_LINE, FIELD_SIZE, NAME_LINE, NAME_SIZE, SUB_LINE, SUB_SIZE, TAG_SIZE, TAG_TRACKING,
 };
-use crate::params::Theme;
+use crate::params::{Params, Theme};
 use crate::rings::{Ring, RING_LABEL_PADDING, RING_LABEL_SIZE, RING_LABEL_TRACKING};
 use crate::scene::{Bend, Lane, Scene, SceneEdge, SceneNode, Zone, LANE_LABEL_SIZE, LANE_LABEL_TRACKING, MARGIN};
 use crate::spec::{EdgeStyle, Kind, View};
@@ -113,18 +113,26 @@ struct LineLook {
     width: f64,
 }
 
-/// The diagram as one standalone `<svg>` element.
-pub fn draw(scene: &Scene, view: &View, theme: Theme, legend: bool) -> String {
-    let palette = palette(theme);
-    let legend_items = if legend { legend_items(scene, palette) } else { Vec::new() };
+/// A drawn diagram and the scale it is drawn at on its canvas: 1 unless a size preset scales it.
+pub struct Drawing {
+    pub svg: String,
+    pub scale: f64,
+}
+
+/// The diagram as one standalone `<svg>` element, on the canvas of the size preset in `params`.
+pub fn draw(scene: &Scene, view: &View, params: &Params) -> Drawing {
+    let palette = palette(params.theme);
+    let legend_items = if params.legend { legend_items(scene, palette) } else { Vec::new() };
     let legend_width = legend_items.iter().map(|item| item.width()).sum::<f64>() + 2.0 * MARGIN + 80.0;
     let width = scene.width.max(if legend_items.is_empty() { 0.0 } else { legend_width });
     let height = scene.height + if legend_items.is_empty() { 0.0 } else { LEGEND_HEIGHT };
+    let framing = params.size.framing(width, height);
+    let (canvas_width, canvas_height) = framing.map_or((width, height), |framing| (framing.width, framing.height));
     let slug = format!("sketch-{}", view.number);
     let mut out = String::new();
     let _ = write!(
         out,
-        r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}" role="img" aria-labelledby="{slug}-title {slug}-desc">"#
+        r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {canvas_width} {canvas_height}" width="{canvas_width}" height="{canvas_height}" role="img" aria-labelledby="{slug}-title {slug}-desc">"#
     );
     let _ = write!(out, r#"<title id="{slug}-title">{}</title>"#, escape(&title(view)));
     let _ = write!(out, r#"<desc id="{slug}-desc">{}</desc>"#, escape(&description(scene, view)));
@@ -132,6 +140,9 @@ pub fn draw(scene: &Scene, view: &View, theme: Theme, legend: bool) -> String {
     marking_style(&mut out, palette);
     let marking = Marking { selected: &view.selected, pointed: view.pointed.as_deref() };
     let _ = write!(out, r#"<rect width="100%" height="100%" fill="{}"/>"#, palette.paper);
+    if let Some(framing) = framing {
+        let _ = write!(out, r#"<g transform="translate({} {}) scale({})">"#, framing.x, framing.y, framing.scale);
+    }
     if scene.kind == Kind::Layers {
         draw_layers(&mut out, scene, width, &marking, palette);
     } else {
@@ -180,8 +191,11 @@ pub fn draw(scene: &Scene, view: &View, theme: Theme, legend: bool) -> String {
     if !legend_items.is_empty() {
         draw_legend(&mut out, &legend_items, scene.height, width, palette);
     }
+    if framing.is_some() {
+        out.push_str("</g>");
+    }
     out.push_str("</svg>");
-    out
+    Drawing { svg: out, scale: framing.map_or(1.0, |framing| framing.scale) }
 }
 
 fn title(view: &View) -> String {

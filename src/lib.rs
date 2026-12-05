@@ -18,6 +18,7 @@ mod rings;
 mod route;
 mod scene;
 mod sequence;
+mod size;
 mod spec;
 mod svg;
 mod text;
@@ -31,10 +32,12 @@ use serde::Serialize;
 pub use check::{Measures, Violation};
 pub use page::page;
 pub use params::{Direction, Params, Theme};
+pub use size::Size;
 pub use spec::{EdgeStyle, Kind, Shape, View};
 pub use variants::{candidates, render_best, variants, Variant};
 
-/// What the checker found, plus size and timing.
+/// What the checker found, plus size and timing. `scale` is the scale a size preset draws the diagram at;
+/// below the preset's type scale, the diagram has too much detail for the canvas.
 #[derive(Clone, Debug, Serialize)]
 pub struct Report {
     pub violations: Vec<Violation>,
@@ -42,6 +45,7 @@ pub struct Report {
     pub skipped_zones: usize,
     pub width: f64,
     pub height: f64,
+    pub scale: f64,
     pub micros: u128,
 }
 
@@ -55,16 +59,17 @@ pub fn render(view: &View, params: &Params) -> Rendered {
     let started = Instant::now();
     let scene = scene::build(view, params);
     let (violations, measures) = check::check(&scene);
-    let svg = svg::draw(&scene, view, params.theme, params.legend);
+    let drawing = svg::draw(&scene, view, params);
     let report = Report {
         violations,
         measures,
         skipped_zones: scene.skipped_zones,
         width: scene.width,
         height: scene.height,
+        scale: drawing.scale,
         micros: started.elapsed().as_micros(),
     };
-    Rendered { svg, report }
+    Rendered { svg: drawing.svg, report }
 }
 
 #[cfg(test)]
@@ -319,6 +324,17 @@ mod tests {
         assert!(svg.contains(&format!(r#"<g class="sk-edge is-selected" data-id="{}">"#, svg::escape(&edge))));
         assert_eq!(svg.matches(" is-selected").count(), 2);
         assert!(svg.contains(".is-pointed>.sk-halo,.is-selected>.sk-outline{opacity:1}"));
+    }
+
+    #[test]
+    fn a_size_preset_puts_the_diagram_on_its_canvas_at_the_reported_scale() {
+        let slide = render(&reference("login"), &Params { size: Size::Slide16x9, ..Params::default() });
+        assert!(slide.svg.contains(r#"viewBox="0 0 1280 720" width="1280" height="720""#));
+        assert!(slide.svg.contains(&format!(" scale({})\">", slide.report.scale)));
+        assert!(slide.report.scale > 1.0 && slide.report.scale <= Size::Slide16x9.type_scale());
+        let fit = render(&reference("login"), &Params::default());
+        assert!(!fit.svg.contains("<g transform"));
+        assert_eq!(fit.report.scale, 1.0);
     }
 
     #[test]
